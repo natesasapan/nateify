@@ -8,12 +8,8 @@ import { MobileHeader } from "./components/Header.js";
 export default function Home() {  
   // Work States
   const [nowPlaying, setNowPlaying] = useState(false);
-  const [networkOpen, setNetworkOpen] = useState(false);
-  const [techOpen, setTechOpen] = useState(false);
-  const [researchOpen, setResearchOpen] = useState(false);
-  const [studentOpen, setStudentOpen] = useState(false);
-
-  const [networkIndex, setNetworkIndex] = useState(0);  
+  // Index of the job shown in the "Now Playing" panel (-1 = nothing selected)
+  const [activeWorkIndex, setActiveWorkIndex] = useState(-1);
   
   // Project States
   const [projectIndex, setProjectIndex] = useState(-1);
@@ -23,11 +19,21 @@ export default function Home() {
 
   // Work Data
   const workData = [
-    {title: 'Associate Full-Stack Software Developer', imgSrc:'/tmhcc.jpg', company: 'Tokio Marine HCC - A&H Group', dateStarted: 'Nov 2025', dateFinished: 'Present', time: '2:22', duty1: 'Develop complex stored procedures and triggers to automate business logic and ensure data integrity', duty2: 'Develop end-to-end features from database design through API implementation to UI integration', duty3: 'Collaborate with cross-functional teams in Agile sprints, delivering features on 2-week cycles'},
-    {title: 'Network Engineer Intern', imgSrc:'/ag.png', company: 'Ansan Group LLC', dateStarted: 'May 2024', dateFinished: 'July 2024', time: '2:24', duty1: 'Updated network documentation and asset inventory for 50+ devices, improving team efficiency and reducing troubleshooting time by 80%', duty2: 'Resolved Level 1 network connectivity issues via ticketing system, achieving average resolution time of 15 minutes', duty3: 'Conducted WiFi coverage analysis across facilities, identifying dead zones and recommending access point placement'},
-    {title: 'Technology Student Assistant', imgSrc:'/uga.png', company: 'UGA Science Learning Center', dateStarted: 'June 2022', dateFinished: 'July 2025', time: '3:11', duty1: 'Provide on-site technical consulting during live classroom sessions - assess issues quickly, communicate solutions to faculty, and implement fixes without disrupting ongoing activities', duty2: 'Integrated streamlined troubleshooting methodology that reduced resolution time by 67% (45 to 15 minutes), improving client satisfaction and operational efficiency', duty3: 'Oversaw lost and found operations, including item intake, documentation, storage, and customer communication'},
-    {title: 'Research Lab Assistant', imgSrc:'/biochem.png', company: 'Adams Biochemisty & Microbiology Lab', dateStarted: 'Feb 2024', dateFinished: 'Sep 2024', time: '1:45', duty1: 'Designed and implemented database optimization solution reducing equipment location from 20+ minutes to under 2 minutes, improving lab productivity for 15+ researchers', duty2: 'Created Python scripts to automate gene data processing, saving research teams 15 hours of manual work per week', duty3: 'Reorganized laboratory space to maximize equipment accessibility and minimize workflow disruptions'},
-    {title: 'Student - Computer Science', imgSrc:'/uga.png', company: 'University of Georgia', dateStarted: 'August 2020', dateFinished: 'May 2025', time: '5:04', duty1: 'GPA 3.5/4.0', duty2: 'Dean\'s List (4x) Presidential Scholar (1x) ', duty3: 'Studied at Vrije Universiteit in Amsterdam, NL from Fall 2023 - Feb 2024'},
+    {title: 'Associate Full-Stack Software Developer', imgSrc:'/tmhcc.jpg', company: 'Tokio Marine HCC - A&H Group', dateStarted: 'Nov 2025', dateFinished: 'Present', time: '2:22', duties: [
+      'Build and ship features in fast-paced production environments using ASP.NET Core',
+      'Design and implement automated jobs and background services with SQL to reduce manual operational work',
+      'Develop complex stored procedures and triggers to automate business logic and ensure data integrity',
+      'Develop end-to-end features from database design through API implementation to UI integration',
+      'Investigate and fix production issues using ASP.NET Core middleware logs and end-to-end request tracing',
+      'Develop reliable automation workflows with retry/error handling, logging, and alerting',
+      'Collaborate with cross-functional teams in Agile sprints, delivering features on 2-week cycles',
+      'Implemented and stabilized Okta OIDC authentication flows for protected endpoints in web applications',
+    ]},
+    {title: 'Co-Founder & Operator', imgSrc:'/mewgie.jpg', company: 'MewgieTCG', dateStarted: 'Mar 2026', dateFinished: 'Present', time: '2:51', duties: ['Generated $6,000+ in sales over 9 months across TCGPlayer and eBay, serving 300+ customers', 'Built a Python automation script to generate packing-slip labels, making order processing roughly 3x faster', 'Maintained a 99.7% customer satisfaction rating by handling customer communication, inventory, and fulfillment end to end']},
+    {title: 'Network Engineer Intern', imgSrc:'/ag.png', company: 'Ansan Group LLC', dateStarted: 'May 2024', dateFinished: 'July 2024', time: '2:24', duties: ['Updated network documentation and asset inventory for 50+ devices, improving team efficiency and reducing troubleshooting time by 80%', 'Resolved Level 1 network connectivity issues via ticketing system, achieving average resolution time of 15 minutes', 'Conducted WiFi coverage analysis across facilities, identifying dead zones and recommending access point placement']},
+    {title: 'Technology Student Assistant', imgSrc:'/uga.png', company: 'UGA Science Learning Center', dateStarted: 'June 2022', dateFinished: 'July 2025', time: '3:11', duties: ['Provide on-site technical consulting during live classroom sessions - assess issues quickly, communicate solutions to faculty, and implement fixes without disrupting ongoing activities', 'Integrated streamlined troubleshooting methodology that reduced resolution time by 67% (45 to 15 minutes), improving client satisfaction and operational efficiency', 'Oversaw lost and found operations, including item intake, documentation, storage, and customer communication']},
+    {title: 'Research Lab Assistant', imgSrc:'/biochem.png', company: 'Adams Biochemisty & Microbiology Lab', dateStarted: 'Feb 2024', dateFinished: 'Sep 2024', time: '1:45', duties: ['Designed and implemented database optimization solution reducing equipment location from 20+ minutes to under 2 minutes, improving lab productivity for 15+ researchers', 'Created Python scripts to automate gene data processing, saving research teams 15 hours of manual work per week', 'Reorganized laboratory space to maximize equipment accessibility and minimize workflow disruptions']},
+    {title: 'Student - Computer Science', imgSrc:'/uga2.png', company: 'University of Georgia', dateStarted: 'August 2020', dateFinished: 'May 2025', time: '5:04', duties: ['GPA 3.5/4.0', 'Dean\'s List (4x) Presidential Scholar (1x) ', 'Studied at Vrije Universiteit in Amsterdam, NL from Fall 2023 - Feb 2024']},
   ];
 
   // Project Data
@@ -102,11 +108,7 @@ export default function Home() {
   ];
 
   const getActiveWorkItem = () => {
-    if (networkOpen) return workData[0];
-    if (techOpen) return workData[1]; 
-    if (researchOpen) return workData[2];
-    if (studentOpen) return workData[3];
-    return null;
+    return workData[activeWorkIndex] ?? null;
   };
 
   const activeItem = getActiveWorkItem();
@@ -204,22 +206,13 @@ export default function Home() {
                     <div key={`${index}-number`} className="ps-5 pb-3 pt-3 pe-3 font-mono">{index + 1}</div>
                     <div key={`${index}-title`} className="pb-3 pt-1 ps-2">
                       <div className="flex gap-3">
-                        <img src={row.imgSrc} className="w-10 h-10 rounded"></img>
+                        <img src={row.imgSrc} className="w-10 h-10 rounded shrink-0 object-cover"></img>
                         <div className="flex-1 min-w-0">
                           <h3 
                             onClick={() => {
-                            if ((index === 0 && !networkOpen) || 
-                                (index === 1 && !techOpen) || 
-                                (index === 2 && !researchOpen) || 
-                                (index === 3 && !studentOpen)) {
-                              
-                              setNetworkOpen(index === 0);
-                              setTechOpen(index === 1);
-                              setResearchOpen(index === 2);
-                              setStudentOpen(index === 3);
-                            }
+                            setActiveWorkIndex(index);
                             setNowPlaying(true);
-                          }} 
+                          }}
                           className="text-m text-white truncate hover:underline cursor-pointer">{row.title}</h3>
                           <p className="text-gray-500 text-[14px] truncate hover:underline cursor-pointer">{row.company}</p>
                         </div>
@@ -292,22 +285,21 @@ export default function Home() {
                   <p className="text-3xl font-bold">
                     Hello!
                   </p>
-                  <p className="text-lg">
-                    My name is Nate, and I&apos;m a spring 2025 computer science graduate from the University of Georgia.
+                  <p className="text-lg pr-5">
+                    My name is Nate, and I&apos;m an Full-Stack Software Developer at Tokio Marine HCC - A&H Group with a degree in Computer Science from the University of Georgia.
                   </p>
-                  <p>
-                    When I first began my studies at the University of Georgia, I envisioned myself as a software engineer creating programs and applications to solve complex problems. As I progressed through my degree, that vision only strengthened.                  </p>
-                  <p className="italic text-gray-300">
-                    What I discovered was that the most rewarding aspects of engineering weren&apos;t just writing code - they were moments like architecting our team&apos;s API system, presenting technical projects to judges at Hackathons, and implementing real-time solutions to classroom technology challenges.
+                  <p className="pr-5">
+                    For the past year I&apos;ve been building features end to end, from the database through the API to the UI. I also keep things running when production has other plans.
                   </p>
-                  <p className="font-medium">
-                    I realized that my passion lies in building robust technical solutions while bridging the gap between complex systems and the people who use them.
+                  <p className="italic text-gray-300 pr-5">
+                    I went into Computer Science at UGA expecting to spend most of my time writing code. The parts I ended up liking most were the ones around the code: figuring out how a system should fit together, pitching a project to a room of hackathon judges, and working out what the people using a tool actually need. That&apos;s still what gets me going.                  </p>
+                  <p className="font-medium pr-5">
+                    Outside of work, my girlfriend and I run a small Pokémon card business. A CS degree didn&apos;t teach me what that has: how to talk to customers, negotiate on the spot, keep track of inventory and money, and stay calm when a busy day gets chaotic. A lot of it carries straight over into my day job.</p>
+                  <p className="pr-5">
+                    Right now I&apos;m focused on getting stronger across the whole development lifecycle and taking on work where the technical side meets the people side.
                   </p>
-                  <p>
-                    As I continue my search for a software engineering role, I am focused on deepening my technical expertise and expanding my skill set across the full development lifecycle.
-                  </p>
-                  <p className="text-green-400 font-semibold">
-                    I&apos;m eager to join your company and start contributing!
+                  <p className="text-green-400 font-semibold pr-5">
+                    Always happy to connect, so feel free to reach out!
                   </p>
                 </div>
               </div>
@@ -319,11 +311,8 @@ export default function Home() {
             <div className="flex items-center pt-4">
               <button
                 onClick={() => {
-                  setNowPlaying(!nowPlaying);
-                  setNetworkOpen(!networkOpen);
-                  setTechOpen(!techOpen);
-                  setResearchOpen(!researchOpen);
-                  setStudentOpen(!studentOpen);
+                  setNowPlaying(false);
+                  setActiveWorkIndex(-1);
                   }
                 }
                 className="opacity-0 -translate-x-7 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
@@ -334,17 +323,15 @@ export default function Home() {
             </div>
             {activeItem ? (
               <>
-                <img src={activeItem.imgSrc} alt={activeItem.title} className="rounded-xl"/>
+                <img src={activeItem.imgSrc} alt={activeItem.title} className="w-full aspect-square object-cover shrink-0 rounded-xl"/>
                 <div>
                   <h1 className="font-bold text-2xl">{activeItem.title}</h1>
                   <h1 className="text-gray-400 text-lg">{activeItem.company}</h1>
                 </div>
                   <ul className="text-gray-200 list-disc list-inside bg-[#1f1f1f] rounded-xl p-3 mb-5 ring-7 ring-[#1f1f1f] list-outside">
-                    <li>{activeItem.duty1}</li>
-                    <br></br>
-                    <li>{activeItem.duty2}</li>
-                    <br></br>
-                    <li>{activeItem.duty3}</li>
+                    {activeItem.duties.map((duty, i) => (
+                      <li key={i} className="mb-4 last:mb-0">{duty}</li>
+                    ))}
                   </ul>
               </>
             ) : (
@@ -427,7 +414,7 @@ export default function Home() {
                     }
                   }} 
                 >
-                <img src={job.imgSrc} className="w-10 h-10 rounded"></img>
+                <img src={job.imgSrc} className="w-10 h-10 rounded shrink-0 object-cover"></img>
                 <div className="flex flex-col justify-center items-start">
                   <h1 className="text-[14px]">{job.title}</h1>
                   <h1 className="text-[11px] opacity-60">{job.company}</h1>
@@ -439,9 +426,9 @@ export default function Home() {
                   {job.dateStarted} - {job.dateFinished}
                 </h1>
                 <ul className="text-gray-300 text-sm space-y-2 list-disc list-outside p-2 pl-4">
-                  <li>{job.duty1}</li>
-                  <li>{job.duty2}</li>
-                  <li>{job.duty3}</li>
+                  {job.duties.map((duty, i) => (
+                    <li key={i}>{duty}</li>
+                  ))}
                 </ul>
               </div>
             </div>
